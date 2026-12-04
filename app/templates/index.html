@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Analyse{% endblock %}
+{% block crumb %}ANALYSE{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">TRIAGE CONSOLE <span class="eyebrow-dot"></span> LOCAL ENGINE</div>
+    <h1>Analyse a message or link</h1>
+    <p>Run a fast, static assessment. Submitted URLs are never visited.</p>
+  </div>
+  <a class="button button-quiet" href="{{ url_for('history') }}">View history <span aria-hidden="true">↗</span></a>
+</section>
+{% if error %}<div class="alert alert-error" role="alert"><span class="alert-symbol">!</span>{{ error }}</div>{% endif %}
+<section class="workspace-grid">
+  <div class="panel analysis-panel">
+    <div class="panel-topline">
+      <div><div class="section-kicker">NEW ANALYSIS</div><h2>What would you like to inspect?</h2></div>
+      <span class="privacy-chip"><span class="live-dot"></span> PRIVATE BY DESIGN</span>
+    </div>
+    <div class="tab-switch" role="tablist" aria-label="Analysis type">
+      <button class="tab-button {{ 'selected' if submitted_type != 'url' else '' }}" data-analysis-tab="email" type="button" role="tab" aria-selected="{{ 'true' if submitted_type != 'url' else 'false' }}">Email <span class="tab-subtitle">Raw message + headers</span></button>
+      <button class="tab-button {{ 'selected' if submitted_type == 'url' else '' }}" data-analysis-tab="url" type="button" role="tab" aria-selected="{{ 'true' if submitted_type == 'url' else 'false' }}">URL <span class="tab-subtitle">Single link</span></button>
+    </div>
+    <form action="{{ url_for('analyze_page') }}" method="post" id="analysis-form">
+      <input type="hidden" name="type" id="analysis-type" value="{{ submitted_type or 'email' }}">
+      <div class="sample-row" id="sample-row">
+        <label for="sample-select">Load a sample</label>
+        <select id="sample-select">
+          <option value="">Choose a sample message</option>
+          {% for sample in samples %}<option value="{{ sample.slug }}">{{ sample.label }}</option>{% endfor %}
+        </select>
+        <span class="sample-note">Instant demo, no setup needed</span>
+      </div>
+      <label class="field-label" for="email-content">Raw email</label>
+      <textarea id="email-content" name="content" rows="12" maxlength="102400" placeholder="Paste the full email here, including its headers.&#10;&#10;From: sender@example.com&#10;Subject: Message subject&#10;&#10;Email body..." {% if submitted_type == 'url' %}disabled{% endif %}>{{ submitted_content if submitted_type != 'url' else '' }}</textarea>
+      <div class="url-entry is-hidden" id="url-entry">
+        <label class="field-label" for="url-content">URL to inspect</label>
+        <input id="url-content" name="url_content" type="text" maxlength="2048" placeholder="https://example.com/path" value="{{ submitted_content if submitted_type == 'url' else '' }}" disabled>
+        <p class="field-hint">The URL is analysed as text only. PhishLens will not connect to it.</p>
+      </div>
+      <div class="form-meta"><span id="character-count">0 / 100 KB</span><span>Input is processed locally</span></div>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit"><span aria-hidden="true">◉</span> Run analysis</button>
+        <button class="button button-quiet" type="button" id="clear-input">Clear</button>
+      </div>
+    </form>
+  </div>
+  <aside class="panel right-rail">
+    <div class="section-kicker">ANALYSIS SCOPE</div>
+    <h2>Three signal groups</h2>
+    <div class="signal-list">
+      <div class="signal-row"><span class="signal-icon signal-header">H</span><div><strong>Header trust</strong><small>Authentication and sender identity</small></div><span class="signal-arrow">↗</span></div>
+      <div class="signal-row"><span class="signal-icon signal-url">U</span><div><strong>Link behaviour</strong><small>Domains, redirects and URL patterns</small></div><span class="signal-arrow">↗</span></div>
+      <div class="signal-row"><span class="signal-icon signal-content">C</span><div><strong>Message content</strong><small>Pressure tactics and risky requests</small></div><span class="signal-arrow">↗</span></div>
+    </div>
+    <div class="rail-divider"></div>
+    <div class="section-kicker">SAFE HANDLING</div>
+    <div class="safe-note"><span class="safe-shield">✓</span><p><strong>Static analysis only</strong><br>Links are never opened. No external reputation service is contacted.</p></div>
+    <div class="rail-mini"><span>MAXIMUM INPUT</span><strong>100 KB</strong></div>
+  </aside>
+</section>
+<section class="lower-grid">
+  <div class="panel recent-panel">
+    <div class="panel-heading-row"><div><div class="section-kicker">RECENT ACTIVITY</div><h2>Latest analyses</h2></div><a class="text-link" href="{{ url_for('history') }}">All history <span>→</span></a></div>
+    <div id="recent-analyses" class="recent-list">
+      {% for item in recent_analyses %}
+      <a class="recent-row" href="{{ url_for('result', analysis_id=item.id) }}">
+        <span class="type-mark {{ item.analysis_type }}">{{ 'EM' if item.analysis_type == 'email' else 'URL' }}</span>
+        <span class="recent-main"><strong>{{ item.subject }}</strong><small>{{ item.created_at.strftime('%d %b %Y · %H:%M') }} · {{ item.analysis_type|upper }}</small></span>
+        <span class="score-mini {{ item.verdict|lower|replace(' ', '-') }}">{{ item.score }}<small>/100</small></span>
+        <span class="verdict-pill {{ item.verdict|lower|replace(' ', '-') }}">{{ item.verdict }}</span>
+      </a>
+      {% else %}
+      <div class="empty-compact"><span class="empty-orbit">◌</span><span>Your latest checks will appear here.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel confidence-panel">
+    <div class="section-kicker">RISK MODEL</div>
+    <h2>Evidence, not a verdict on its own</h2>
+    <p>Each signal adds a weighted score. Use the findings and extracted indicators to guide your next step.</p>
+    <div class="risk-scale">
+      <div><span class="scale-dot low"></span><strong>0–29</strong><small>Low</small></div>
+      <div><span class="scale-dot suspicious"></span><strong>30–59</strong><small>Suspicious</small></div>
+      <div><span class="scale-dot high"></span><strong>60–100</strong><small>High risk</small></div>
+    </div>
+    <a class="text-link" href="{{ url_for('dashboard') }}">Open risk dashboard <span>→</span></a>
+  </div>
+</section>
+{% endblock %}

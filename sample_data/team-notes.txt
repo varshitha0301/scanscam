@@ -1,0 +1,11 @@
+From: "Alex Morgan" <alex.morgan@northstar.example>
+To: "Project team" <team@northstar.example>
+Authentication-Results: mx.northstar.example; spf=pass; dkim=pass; dmarc=pass
+Subject: Notes from Tuesday's planning session
+
+Hello team,
+
+The notes from our planning session are in the shared project folder. Please add any missing items by Friday.
+
+Thanks,
+Alex

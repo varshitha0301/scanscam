@@ -1,0 +1,9 @@
+From: "Royal Mail Delivery" <notification@parcel-track.click>
+Authentication-Results: mx.example; spf=softfail; dkim=none
+Subject: Final notice: delivery fee due
+
+Dear customer,
+
+Your parcel is on hold. Pay the small fee within 24 hours to arrange delivery.
+Track at http://royal-mail.redelivery.top/parcel?id=73914
+Failure to act today may result in legal action.

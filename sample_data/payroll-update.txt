@@ -1,0 +1,11 @@
+From: "Microsoft Payroll" <payroll@micros0ft-payroll.xyz>
+Reply-To: secure-payroll@account-help.top
+Return-Path: <bounces@mailer.invalid>
+Authentication-Results: mx.example; spf=fail; dkim=fail; dmarc=fail
+Subject: Urgent: verify your payroll account today
+
+Dear customer,
+
+Act now. Your payroll account will be suspended unless you sign in immediately and confirm your password and bank details.
+Open https://micros0ft-payroll.xyz/secure/login?session=employee&verify=1
+Please review the attached payroll_update.xlsm.

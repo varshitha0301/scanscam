@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block crumb %}HISTORY{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">CASE REGISTER <span class="eyebrow-dot"></span> LOCAL RECORDS</div><h1>Analysis history</h1><p>Search previous checks and reopen their evidence.</p></div>
+  <a class="button button-primary" href="{{ url_for('index') }}">＋ New analysis</a>
+</section>
+<section class="panel history-panel">
+  <form class="history-toolbar" method="get" action="{{ url_for('history') }}">
+    <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search subject or type" aria-label="Search analyses"></label>
+    <label class="filter-label">Verdict
+      <select name="verdict">
+        <option value="">All verdicts</option>
+        {% for item in ['Low', 'Suspicious', 'High Risk'] %}<option value="{{ item }}" {{ 'selected' if verdict == item else '' }}>{{ item }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="button button-quiet" type="submit">Apply filters</button>
+    {% if query or verdict %}<a class="clear-filters" href="{{ url_for('history') }}">Clear</a>{% endif %}
+    <span class="result-count">{{ analyses|length }} {{ 'record' if analyses|length == 1 else 'records' }}</span>
+  </form>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Analysis</th><th>Type</th><th>Date and time</th><th>Risk score</th><th>Verdict</th><th class="actions-heading">Actions</th></tr></thead>
+      <tbody>
+        {% for item in analyses %}
+        <tr>
+          <td><a class="analysis-title" href="{{ url_for('result', analysis_id=item.id) }}">{{ item.subject }}</a><small class="analysis-id">CASE #{{ '%04d'|format(item.id) }}</small></td>
+          <td><span class="type-mark {{ item.analysis_type }}">{{ 'EM' if item.analysis_type == 'email' else 'URL' }}</span><span class="type-name">{{ item.analysis_type|title }}</span></td>
+          <td class="date-cell">{{ item.created_at.strftime('%d %b %Y') }}<small>{{ item.created_at.strftime('%H:%M UTC') }}</small></td>
+          <td><span class="table-score {{ item.verdict|lower|replace(' ', '-') }}">{{ item.score }}<small>/100</small></span></td>
+          <td><span class="verdict-pill {{ item.verdict|lower|replace(' ', '-') }}">{{ item.verdict }}</span></td>
+          <td><div class="row-actions"><a href="{{ url_for('result', analysis_id=item.id) }}" class="icon-button" aria-label="Open analysis {{ item.id }}" title="Open">↗</a><form method="post" action="{{ url_for('delete_analysis', analysis_id=item.id) }}" onsubmit="return confirm('Delete this analysis from local history?')"><button class="icon-button danger-icon" type="submit" aria-label="Delete analysis {{ item.id }}" title="Delete">×</button></form></div></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6"><div class="empty-state table-empty"><span class="empty-orbit">◌</span><strong>No analyses match</strong><p>Try a different search or run a new analysis.</p><a class="text-link" href="{{ url_for('index') }}">Start an analysis →</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

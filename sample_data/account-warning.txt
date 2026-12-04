@@ -1,0 +1,10 @@
+From: "PayPal Security" <alerts@paypa1-account.xyz>
+Return-Path: <notify@bulk-mail.example>
+Authentication-Results: mx.example; spf=fail; dkim=fail
+Subject: Account suspended, verify now
+
+Hello,
+
+Your account has been permanently disabled. Sign in now to verify your password and security code.
+Continue: https://paypa1-account.xyz/auth/confirm
+Open the attached account_review.html.

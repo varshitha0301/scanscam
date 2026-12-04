@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Analysis result{% endblock %}
+{% block crumb %}<a href="{{ url_for('history') }}">HISTORY</a> <span>/</span> RESULT #{{ analysis.id }}{% endblock %}
+{% block content %}
+<div class="result-toolbar">
+  <a class="back-link" href="{{ url_for('history') }}">← Back to history</a>
+  <div class="result-actions">
+    <button class="button button-quiet" type="button" id="copy-iocs">Copy IOCs</button>
+    <button class="button button-quiet" type="button" id="export-json">Export JSON</button>
+  </div>
+</div>
+<section class="result-overview">
+  <div class="score-card panel">
+    <div class="section-kicker">RISK SCORE</div>
+    <div class="score-gauge {{ analysis.verdict|lower|replace(' ', '-') }}" style="--score: {{ analysis.score }}%">
+      <div class="gauge-inner"><strong>{{ analysis.score }}</strong><span> / 100</span></div>
+    </div>
+    <span class="verdict-pill verdict-large {{ analysis.verdict|lower|replace(' ', '-') }}">{{ analysis.verdict }}</span>
+    <div class="score-caption">Weighted signals found</div>
+  </div>
+  <div class="summary-card panel">
+    <div class="section-kicker">{{ analysis.analysis_type|upper }} ANALYSIS <span class="summary-dot"></span> #{{ analysis.id }}</div>
+    <h1>{{ analysis.subject }}</h1>
+    <p class="summary-date">{{ analysis.created_at.strftime('%d %B %Y · %H:%M UTC') }}</p>
+    <div class="summary-rule"></div>
+    <div class="summary-stats">
+      <div><strong>{{ analysis.findings|length }}</strong><small>signals detected</small></div>
+      <div><strong>{{ analysis.iocs.urls|length + analysis.iocs.domains|length + analysis.iocs.ips|length + analysis.iocs.email_addresses|length }}</strong><small>indicators extracted</small></div>
+      <div><strong>{{ analysis.attack_techniques|length }}</strong><small>ATT&amp;CK mappings</small></div>
+    </div>
+    <div class="summary-callout"><span>i</span><p>This score supports analyst triage. Confirm findings in context before taking action.</p></div>
+  </div>
+</section>
+<section class="result-content-grid">
+  <div class="panel findings-panel">
+    <div class="panel-heading-row"><div><div class="section-kicker">EVIDENCE REVIEW</div><h2>Findings <span class="count-badge">{{ analysis.findings|length }}</span></h2></div><span class="finding-note">Grouped by signal type</span></div>
+    {% if analysis.findings %}
+      {% for category, findings in analysis.findings|groupby('category') %}
+      <div class="finding-group">
+        <div class="finding-group-title"><span class="category-dot category-{{ category|lower }}"></span>{{ category }} <small>{{ findings|length }} {{ 'signal' if findings|length == 1 else 'signals' }}</small></div>
+        {% for finding in findings %}
+        <article class="finding-row">
+          <span class="severity-marker {{ finding.severity }}"></span>
+          <div class="finding-copy"><div class="finding-title">{{ finding.indicator }}</div><p>{{ finding.explanation }}</p></div>
+          <span class="severity-pill {{ finding.severity }}">{{ finding.severity }}</span>
+          <span class="weight-pill">+{{ finding.weight }}</span>
+        </article>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><span class="empty-orbit">✓</span><strong>No suspicious signals found</strong><p>The analysis did not detect any of the configured indicators.</p></div>
+    {% endif %}
+  </div>
+  <aside class="result-side">
+    <div class="panel ioc-panel">
+      <div class="panel-heading-row"><div><div class="section-kicker">EXTRACTED INDICATORS</div><h2>IOCs</h2></div><label class="toggle-label"><span>Defanged</span><input type="checkbox" id="defang-toggle"><span class="toggle-ui"></span></label></div>
+      <div id="ioc-list" class="ioc-list">
+        {% for group, label in [('domains', 'Domains'), ('urls', 'URLs'), ('ips', 'IP addresses'), ('email_addresses', 'Email addresses')] %}
+          {% if analysis.iocs[group] %}
+          <div class="ioc-group"><div class="ioc-group-label">{{ label }} <span>{{ analysis.iocs[group]|length }}</span></div>
+            {% for value in analysis.iocs[group] %}
+            <div class="ioc-value" data-original="{{ value }}">{{ value }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endfor %}
+        {% if not analysis.iocs.domains and not analysis.iocs.urls and not analysis.iocs.ips and not analysis.iocs.email_addresses %}
+        <p class="empty-iocs">No indicators were extracted from this content.</p>
+        {% endif %}
+      </div>
+      <div class="ioc-footer"><span>Stored in this local workspace</span><span class="local-lock">●</span></div>
+    </div>
+    <div class="panel attack-panel">
+      <div class="section-kicker">FRAMEWORK CONTEXT</div><h2>MITRE ATT&amp;CK</h2>
+      {% if analysis.attack_techniques %}
+        <div class="attack-tags">{% for technique in analysis.attack_techniques %}<span class="attack-tag"><strong>{{ technique.id }}</strong><small>{{ technique.name }}</small></span>{% endfor %}</div>
+      {% else %}<p class="muted-copy">No technique mapping for the findings in this analysis.</p>{% endif %}
+      <p class="attack-disclaimer">Mappings are indicative and are not a determination of actor intent.</p>
+    </div>
+  </aside>
+</section>
+<details class="panel source-panel">
+  <summary><span><span class="section-kicker">ORIGINAL INPUT</span><strong>View submitted content</strong></span><span class="details-chevron">＋</span></summary>
+  <pre>{{ analysis.content }}</pre>
+</details>
+<script id="analysis-payload" type="application/json">{{ {
+  "id": analysis.id,
+  "timestamp": analysis.created_at.isoformat(),
+  "type": analysis.analysis_type,
+  "subject": analysis.subject,
+  "score": analysis.score,
+  "verdict": analysis.verdict,
+  "findings": analysis.findings,
+  "iocs": analysis.iocs,
+  "attack_techniques": analysis.attack_techniques
+}|tojson }}</script>
+{% endblock %}

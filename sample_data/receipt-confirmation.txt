@@ -1,0 +1,10 @@
+From: "Harbour Books" <receipts@harbourbooks.example>
+To: "Sam Taylor" <sam.taylor@example.net>
+Authentication-Results: mx.harbourbooks.example; spf=pass; dkim=pass; dmarc=pass
+Subject: Your Harbour Books receipt
+
+Hello Sam,
+
+Thank you for your order. Your receipt is attached as a PDF. No action is needed.
+
+Harbour Books Support

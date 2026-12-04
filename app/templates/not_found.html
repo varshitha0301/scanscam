@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}<section class="panel error-page"><span class="error-code">404</span><h1>Analysis not found</h1><p>This item may have been deleted from local history.</p><a class="button button-primary" href="{{ url_for('history') }}">Return to history</a></section>{% endblock %}

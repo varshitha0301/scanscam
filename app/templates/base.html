@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Offline phishing email and URL triage for SOC analysts.">
+    <title>{% block title %}PhishLens{% endblock %} · PhishLens</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="PhishLens home">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span><strong>PhishLens</strong><small>THREAT TRIAGE</small></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="{{ 'active' if active == 'analyse' else '' }}" href="{{ url_for('index') }}"><span class="nav-icon">⌕</span>Analyse</a>
+          <a class="{{ 'active' if active == 'history' else '' }}" href="{{ url_for('history') }}"><span class="nav-icon">◷</span>History</a>
+          <a class="{{ 'active' if active == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span class="nav-icon">▥</span>Dashboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="offline-card"><span class="live-dot"></span><div><strong>Offline analysis</strong><small>No external lookups</small></div></div>
+          <div class="sidebar-foot">PHISHLENS <span>v1.0</span></div>
+        </div>
+      </aside>
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumb">SECURITY OPERATIONS <span>/</span> {% block crumb %}ANALYSE{% endblock %}</div>
+          <div class="top-status"><span class="live-dot"></span> Local engine ready</div>
+        </header>
+        <div class="page-content">
+          {% block content %}{% endblock %}
+        </div>
+        <footer class="page-footer"><span>PhishLens static analysis</span><span>Submitted links are never opened or fetched</span></footer>
+      </main>
+    </div>
+  </body>
+</html>

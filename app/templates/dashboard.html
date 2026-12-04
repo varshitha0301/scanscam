@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block crumb %}DASHBOARD{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">SIGNAL OVERVIEW <span class="eyebrow-dot"></span> LOCAL DATA</div><h1>Threat dashboard</h1><p>A summary of the analyses stored in this workspace.</p></div>
+  <a class="button button-primary" href="{{ url_for('index') }}">＋ New analysis</a>
+</section>
+<section class="stat-grid">
+  <article class="panel stat-card"><div class="stat-label">TOTAL ANALYSES <span class="stat-symbol">↗</span></div><div class="stat-value">{{ total }}</div><div class="stat-foot">Saved to local history</div></article>
+  <article class="panel stat-card"><div class="stat-label">HIGH RISK <span class="stat-symbol stat-alert">!</span></div><div class="stat-value">{{ high_percent }}<span class="stat-unit">%</span></div><div class="stat-foot">Share of all analyses</div></article>
+  <article class="panel stat-card"><div class="stat-label">MOST COMMON INDICATOR <span class="stat-symbol">⌕</span></div><div class="stat-value stat-word">{{ common_indicator }}</div><div class="stat-foot">Across all recorded findings</div></article>
+  <article class="panel stat-card"><div class="stat-label">OFFLINE MODE <span class="stat-symbol stat-good">●</span></div><div class="stat-value stat-word">Active</div><div class="stat-foot">No submitted URLs are fetched</div></article>
+</section>
+<section class="chart-grid">
+  <article class="panel chart-panel verdict-chart-panel"><div class="panel-heading-row"><div><div class="section-kicker">DISTRIBUTION</div><h2>Verdict breakdown</h2></div><span class="chart-caption">All analyses</span></div>
+    <div class="chart-area"><canvas id="verdict-chart" aria-label="Doughnut chart of analysis verdicts"></canvas><div class="chart-fallback" id="verdict-fallback"></div><div class="doughnut-center"><strong>{{ total }}</strong><small>ANALYSES</small></div></div>
+    <div class="chart-legend">{% for verdict, color in [('Low', 'legend-low'), ('Suspicious', 'legend-suspicious'), ('High Risk', 'legend-high')] %}<span><i class="{{ color }}"></i>{{ verdict }} <strong>{{ verdict_counts[verdict] }}</strong></span>{% endfor %}</div>
+  </article>
+  <article class="panel chart-panel"><div class="panel-heading-row"><div><div class="section-kicker">DETECTION FREQUENCY</div><h2>Top indicators</h2></div><span class="chart-caption">Top 10</span></div>
+    <div class="bar-chart" id="indicator-chart">
+      {% for indicator, count in top_indicators %}
+      <div class="bar-row"><span class="bar-label">{{ indicator }}</span><div class="bar-track"><span style="width: {{ (count / (top_indicators[0][1] if top_indicators else 1) * 100)|round }}%"></span></div><strong>{{ count }}</strong></div>
+      {% else %}<div class="chart-empty">Indicators appear here as analyses are run.</div>{% endfor %}
+    </div>
+  </article>
+</section>
+<section class="panel trend-panel"><div class="panel-heading-row"><div><div class="section-kicker">ACTIVITY</div><h2>Analyses per day</h2></div><span class="chart-caption">Last 14 days</span></div>
+  <div class="line-chart-wrap"><canvas id="trend-chart" aria-label="Line chart of analyses per day"></canvas><div class="line-fallback" id="trend-fallback"></div></div>
+</section>
+<script id="dashboard-data" type="application/json">{{ {
+  "verdicts": verdict_counts,
+  "indicators": top_indicators,
+  "trend": trend
+}|tojson }}</script>
+{% endblock %}
